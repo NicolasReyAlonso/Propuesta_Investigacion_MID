@@ -1,0 +1,384 @@
+\documentclass[11pt,a4paper]{article}
+% Idioma y codificación
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp}
+% Márgenes y formato de página
+\usepackage[left=2.2cm,right=2.2cm,top=2.3cm,bottom=2.2cm,headheight=15pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+% Tipografía
+\usepackage{mathptmx}
+\usepackage{setspace}
+\setstretch{1.12}
+% Colores
+\usepackage[table]{xcolor}
+\definecolor{darkblue}{rgb}{0.1,0.1,0.5}
+\definecolor{lightblue}{rgb}{0.9,0.95,1}
+\definecolor{pendiente}{rgb}{0.75,0.1,0.1}
+% Tablas
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+% Listas y secciones
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{darkblue}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries\color{darkblue}}{\thesubsection.}{0.5em}{}
+% Cajas
+\usepackage[breakable]{tcolorbox}
+\newtcolorbox{resumen}[1][]{colback=lightblue,colframe=darkblue,boxrule=0.6pt,arc=2pt,breakable,before upper={\setlength{\parskip}{5pt}},#1}
+% Enlaces
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=darkblue,urlcolor=darkblue,citecolor=darkblue,
+  pdftitle={Administración universitaria asistida por agentes de IA en infraestructura propia},
+  pdfauthor={Nicolás Rey Alonso}}
+\usepackage{xurl}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+
+% Datos por completar: buscar \pendiente antes de entregar
+\newcommand{\pendiente}[1]{\textcolor{pendiente}{\textbf{[#1]}}}
+% Celda activa del cronograma
+\newcommand{\act}{\cellcolor{darkblue!65}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textcolor{darkblue}{Propuesta preliminar de proyecto de I+D+i}}
+\fancyhead[R]{\textcolor{darkblue}{MID}}
+\fancyfoot[C]{\thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+\begin{document}
+
+%% ---------------------------------------------------------------- PORTADA
+\begin{titlepage}
+\centering
+{\Large\textcolor{darkblue}{\textbf{UNIVERSIDAD DE LAS PALMAS DE GRAN CANARIA}}\par}
+\vspace{0.3cm}
+{\large Máster en Sistemas Inteligentes y Aplicaciones Numéricas en Ingeniería\par}
+\vspace{0.7cm}
+\rule{\textwidth}{2pt}\par
+\vspace{0.5cm}
+{\large\textbf{PROPUESTA PRELIMINAR DE PROYECTO DE I+D+i}\par}
+\vspace{0.4cm}
+{\LARGE\textbf{Administración universitaria asistida por agentes de inteligencia artificial en infraestructura propia}\par}
+\vspace{0.4cm}
+\rule{\textwidth}{2pt}\par
+\vspace{0.6cm}
+{\large
+\textbf{Autor:} Nicolás Rey Alonso (\texttt{nicolas.rey101@alu.ulpgc.es})\par
+\vspace{0.15cm}
+\textbf{Tutores:} \pendiente{nombre y apellidos} y \pendiente{nombre y apellidos}\par
+\vspace{0.15cm}
+\textbf{Asignatura:} MID \quad \textbf{Curso:} 2026/2027 \quad \textbf{Fecha:} enero de 2027\par}
+\vspace{0.8cm}
+\begin{resumen}[title=\textbf{Resumen ejecutivo}]
+\textbf{Problema.} La universidad tramita cada curso un gran volumen de expedientes repetitivos. Los modelos de lenguaje pueden asumir parte de ese trabajo, pero hoy se usan sobre todo para responder consultas, y tramitar exige proteger datos personales, justificar cada decisión y responder de ella.
+
+\textbf{Propuesta.} Diseñar, construir y evaluar un sistema de agentes de IA que tramite procedimientos universitarios de principio a fin, con modelos abiertos adaptados al dominio, ejecutados en servidores propios y con una persona responsable de cada resolución.
+
+\textbf{Resultado esperado.} Un prototipo validado en un piloto, un banco de pruebas público en español y una respuesta medida a dos preguntas: qué trámites se pueden delegar y qué tamaño de modelo hace falta para ello.
+
+\textbf{Encaje.} Proyecto de TFM con continuidad en tesis doctoral, dentro del marco AI-LEaP\textsuperscript{2} (Interreg MAC).
+
+\textbf{Duración:} 36 meses. \hfill \textbf{Presupuesto:} 431.250~\texteuro{} (345.000~\texteuro{} de costes directos).
+\end{resumen}
+\end{titlepage}
+\setcounter{page}{2}
+
+%% ---------------------------------------------------------------- 1
+\section{Antecedentes}
+
+La Ley 39/2015 hizo del expediente electrónico la norma en la administración española~\cite{ley39}. El soporte cambió, pero buena parte del trabajo sigue siendo manual: leer una solicitud, comprobar la documentación, contrastarla con la normativa, pedir subsanaciones y redactar una propuesta. El margen de mejora es amplio. En el Reino Unido se estimó que, de los cerca de mil millones de transacciones anuales con la ciudadanía, unos 143 millones son complejas y repetitivas, y que el 84\,\% de estas son altamente automatizables~\cite{straub2024}.
+
+El proyecto parte de tres antecedentes:
+
+\begin{itemize}
+  \item \textbf{Trabajo previo del autor.} Un primer proyecto en el máster, en el que se reentrenó un modelo abierto de la familia Gemma~4~\cite{gemma4}, y que esta propuesta amplía en escala y alcance. \pendiente{añadir variante del modelo, datos usados y resultado principal}
+  \item \textbf{TFM.} Se desarrolla durante el curso 2026/2027 y actúa como fase preparatoria: prototipo de un único procedimiento con datos sintéticos. La propuesta que aquí se presupuesta es su continuación como tesis doctoral.
+  \item \textbf{Marco institucional.} La ULPGC es socia principal de AI-LEaP\textsuperscript{2} (\emph{AI \& Innovation for Local Economy and Public Policy}), proyecto Interreg MAC que promueve la adopción responsable de la IA en empresas e instituciones formativas~\cite{ull_leap,canarias7}. Además, en diciembre de 2026 se aprobó la creación de una cátedra de IA y gobierno del dato entre el Ayuntamiento de Las Palmas de Gran Canaria y la ULPGC~\cite{catedra}, posible vía de transferencia a la administración local.
+\end{itemize}
+
+%% ---------------------------------------------------------------- 2
+\section{Estado del arte}
+
+\textbf{Modelos abiertos.} Ya existen modelos con licencia Apache 2.0 que pueden ejecutarse sin enviar datos a terceros, en escalas muy distintas: Gemma~4, de 2B a 31B y con entrada de imagen, útil para documentos escaneados~\cite{gemma4}; Salamandra, de 2B a 40B y entrenado por el BSC en 35 lenguas europeas~\cite{salamandra}; o gpt-oss-120b, con arquitectura de mezcla de expertos~\cite{gptoss}.
+
+\textbf{Adaptación al dominio.} LoRA ajusta un modelo entrenando una fracción mínima de sus parámetros~\cite{lora}, y QLoRA lo combina con cuantización a 4 bits, lo que permitió ajustar un modelo de 65B en una sola GPU de 48~GB~\cite{qlora}. La generación aumentada por recuperación (RAG) aporta en cada consulta los textos pertinentes~\cite{rag}. Para incorporar conocimiento factual, RAG supera de forma consistente al ajuste fino no supervisado~\cite{ovadia}. Esto sugiere un reparto: la normativa, que cambia, se recupera; la forma de trabajar (formatos, pasos, redacción) se entrena.
+
+\textbf{Agentes.} Un agente combina el modelo con herramientas externas y alterna razonamiento y acción~\cite{react}. Su punto débil es la fiabilidad: en $\tau$-bench, agentes basados en GPT-4o resolvían menos del 50\,\% de las tareas, y menos del 25\,\% de las de comercio cuando se exigía acertar en ocho intentos seguidos~\cite{taubench}. Son datos de 2024, pero la lección metodológica sigue vigente: en un trámite no basta con acertar una vez. Un estudio reciente en escenarios de servicio público muestra también que los agentes producen un resultado en el 86\,\% de los casos con una tarea explícita, frente al 18,7\,\% con instrucciones abiertas~\cite{readignore}, lo que aconseja tareas acotadas.
+
+\textbf{Uso en universidades.} La UPC ha incorporado asistentes que resuelven dudas y orientan en los trámites~\cite{upc}, y la ULL evalúa servidores propios con modelos abiertos de capacidad media~\cite{ull_ia}. En ambos casos, lo publicado describe consulta y experimentación, no tramitación completa de expedientes.
+
+\textbf{Evaluación en español.} Hay recursos para el lenguaje jurídico, como el modelo MEL, entrenado con textos del BOE~\cite{mel}, y comparativas generales como La Leaderboard~\cite{leaderboard}. En esta revisión preliminar no se ha encontrado un banco de pruebas que mida la tramitación administrativa completa en español.
+
+\textbf{Marco jurídico.} Condiciona el diseño desde el principio:
+
+\begin{itemize}
+  \item La Ley 40/2015 (art.~41) exige designar previamente a los órganos responsables de programar, supervisar y auditar toda actuación automatizada, entendida como aquella en la que no interviene directamente un empleado público~\cite{ley40}.
+  \item El RGPD (art.~22) limita las decisiones basadas únicamente en tratamiento automatizado~\cite{rgpd}, y la AEPD publicó en 2026 orientaciones específicas sobre IA agéntica~\cite{aepd}.
+  \item El Reglamento europeo de IA incluye entre los usos de alto riesgo la admisión en centros educativos y el acceso a prestaciones públicas esenciales~\cite{aiact}. Tras la reforma de 2026, esas obligaciones se aplicarán desde el 2 de diciembre de 2027~\cite{omnibus}, en los primeros meses del proyecto.
+  \item El Tribunal Supremo reconoció en 2025 el derecho de acceso al código fuente de BOSCO, la aplicación que comprueba los requisitos del bono social eléctrico~\cite{bosco}. La transparencia algorítmica ya es una exigencia real.
+\end{itemize}
+
+%% ---------------------------------------------------------------- 3
+\section{Justificación de la propuesta}
+
+Las piezas técnicas existen por separado. Falta saber si, juntas, permiten tramitar expedientes reales con las garantías que exige una administración. El proyecto aborda ese hueco por tres razones:
+
+\begin{itemize}
+  \item \textbf{Científica.} No está medido qué combinación de tamaño de modelo, ajuste fino y recuperación ofrece la fiabilidad necesaria en este dominio. Comparar escalas desde unos pocos miles de millones de parámetros hasta unos 200B permitirá saber si un modelo pequeño y bien adaptado basta, lo que decide el coste de cualquier implantación posterior.
+  \item \textbf{Institucional y social.} Menos tiempo en tareas repetitivas supone respuestas más rápidas para el estudiantado y más dedicación del personal a los casos que requieren criterio. El sistema se plantea como apoyo a la plantilla, no como su sustitución.
+  \item \textbf{Soberanía y seguridad.} Ejecutar modelos abiertos en servidores propios mantiene los datos personales bajo control de la universidad, permite fijar la versión exacta del modelo que intervino en cada expediente y evita depender de un proveedor.
+\end{itemize}
+
+La universidad es además un buen banco de pruebas: tiene procedimientos variados, normativa propia y pública, y una escala manejable. Lo aprendido sería trasladable a ayuntamientos, cabildos y otras universidades del espacio MAC.
+
+%% ---------------------------------------------------------------- 4
+\section{Objetivos}
+
+\begin{resumen}[title=\textbf{Objetivo principal}]
+Diseñar, implementar y validar un sistema de agentes de IA, basado en modelos abiertos y ejecutado en infraestructura propia, capaz de tramitar procedimientos administrativos universitarios de principio a fin bajo supervisión humana, y determinar en qué condiciones de fiabilidad, trazabilidad y legalidad es viable su implantación.
+\end{resumen}
+
+\textbf{Objetivos secundarios:}
+
+\begin{enumerate}[label=\textbf{OE\arabic*.},leftmargin=3.2em]
+  \item Catalogar los procedimientos de la universidad por volumen, complejidad y riesgo jurídico, y seleccionar entre tres y cinco para el piloto.
+  \item Crear un conjunto de datos y un banco de pruebas público de tramitación administrativa en español, con expedientes sintéticos y anonimizados.
+  \item Comparar modelos de distinta escala (hasta 200B) y estrategias de adaptación, e identificar el modelo más pequeño que alcanza la fiabilidad exigida.
+  \item Desarrollar la arquitectura de agentes, con verificación mediante reglas, intervención humana y registro completo de actuaciones.
+  \item Validar el sistema en un piloto con personal de administración, midiendo calidad, tiempo y aceptación.
+  \item Definir un marco de cumplimiento jurídico y ético, y una guía de implantación para otras administraciones.
+\end{enumerate}
+
+\textbf{Hipótesis de partida.} (1) Combinar ajuste fino y recuperación da mejores resultados que cada técnica por separado. (2) Un modelo mediano con verificación por reglas iguala a uno de unos 200B sin ella. (3) El sistema reduce el tiempo de tramitación sin aumentar los errores.
+
+%% ---------------------------------------------------------------- 5
+\section{Planificación de tareas y cronograma}
+
+El proyecto se organiza en siete paquetes de trabajo (PT) durante 36 meses, con inicio previsto en octubre de 2027, una vez defendido el TFM.
+
+\begin{table}[H]
+\centering\small
+\caption{Paquetes de trabajo, tareas y resultados.}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+\textbf{Paquete} & \textbf{Tareas principales} & \textbf{Resultado} \\
+\midrule
+\textbf{PT0.} Gestión & Coordinación con tutores, seguimiento de riesgos y presupuesto, plan de datos & Informes anuales \\
+\textbf{PT1.} Procedimientos y marco legal (OE1, OE6) & Entrevistas con unidades, catálogo, selección, evaluación de impacto en protección de datos & Catálogo y evaluación de impacto \\
+\textbf{PT2.} Datos y evaluación (OE2) & Corpus normativo, expedientes sintéticos, anonimización, anotación experta & Banco de pruebas v1 \\
+\textbf{PT3.} Infraestructura y modelos (OE3) & Compra y puesta en marcha del servidor, ajuste fino, recuperación, comparativa de escalas & Modelos adaptados e informe comparativo \\
+\textbf{PT4.} Sistema de agentes (OE4) & Agentes, motor de reglas, interfaz de revisión, registro, pruebas de seguridad & Prototipo integrado \\
+\textbf{PT5.} Piloto (OE5) & Funcionamiento en sombra, uso asistido con supervisión, análisis & Informe de validación \\
+\textbf{PT6.} Difusión y tesis (OE6) & Publicaciones, guía de implantación, jornada final, redacción de la tesis & Artículos, guía y tesis \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Cronograma por trimestres (T1 = octubre--diciembre de 2027). H1--H6: hitos, al cierre del trimestre.}
+\renewcommand{\arraystretch}{1.35}
+\setlength{\tabcolsep}{0pt}
+\newcolumntype{Q}{>{\centering\arraybackslash}p{0.83cm}}
+\begin{tabular}{@{}p{5.6cm}|QQQQ|QQQQ|QQQQ|}
+ & \multicolumn{4}{c|}{\textbf{Año 1}} & \multicolumn{4}{c|}{\textbf{Año 2}} & \multicolumn{4}{c|}{\textbf{Año 3}} \\
+ & T1 & T2 & T3 & T4 & T5 & T6 & T7 & T8 & T9 & T10 & T11 & T12 \\
+\hline
+PT0. Gestión & \act & \act & \act & \act & \act & \act & \act & \act & \act & \act & \act & \act \\ \hline
+PT1. Procedimientos y marco legal & \act & \act & \act & & & & & & & & & \\ \hline
+PT2. Datos y evaluación & & \act & \act & \act & \act & & & & & & & \\ \hline
+PT3. Infraestructura y modelos & \act & \act & \act & \act & \act & \act & \act & & & & & \\ \hline
+PT4. Sistema de agentes & & & & \act & \act & \act & \act & \act & & & & \\ \hline
+PT5. Piloto & & & & & & & & & \act & \act & \act & \\ \hline
+PT6. Difusión y tesis & & & & \act & \act & \act & \act & \act & \act & \act & \act & \act \\ \hline
+\textbf{Hitos} & & & \textbf{H1} & & \textbf{H2} & & \textbf{H3} & \textbf{H4} & & & \textbf{H5} & \textbf{H6} \\
+\end{tabular}
+\end{table}
+
+\textbf{Hitos:} H1 (mes 9), catálogo y evaluación de impacto aprobados; H2 (mes 15), banco de pruebas v1; H3 (mes 21), elección de modelos; H4 (mes 24), prototipo integrado; H5 (mes 33), piloto evaluado; H6 (mes 36), depósito de la tesis. \textbf{H1 y H4 son puntos de decisión}: sin evaluación de impacto favorable no se usan datos reales, y sin superar las pruebas de fiabilidad no se inicia el piloto.
+
+%% ---------------------------------------------------------------- 6
+\section{Metodología}
+
+Se seguirá un ciclo iterativo de diseño, construcción y evaluación: cada procedimiento se modela, se prueba con datos sintéticos y solo después avanza hacia condiciones reales.
+
+\textbf{Selección de procedimientos (PT1).} Se combinarán entrevistas y análisis de la normativa para puntuar cada trámite. A cada uno se le asignará un nivel de autonomía según su riesgo:
+
+\begin{table}[H]
+\centering\small
+\caption{Niveles de autonomía previstos y ejemplos orientativos.}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+\textbf{Nivel} & \textbf{Papel del sistema} & \textbf{Ejemplos} \\
+\midrule
+A. Informa & Orienta y comprueba que la documentación está completa & Consultas, requisitos de matrícula \\
+B. Propone & Prepara la propuesta; una persona la revisa y firma & Reconocimiento de créditos, convenios de prácticas, devolución de tasas \\
+C. Ejecuta & Actúa sin intervención, solo en actos reglados y con la designación previa del art.~41 & Certificados \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Datos (PT2).} El corpus partirá de normativa pública y expedientes sintéticos. Los expedientes reales solo se incorporarán anonimizados, con la evaluación de impacto aprobada y el visto bueno de la delegación de protección de datos. Ningún modelo se entrenará con datos personales, porque podría memorizarlos.
+
+\textbf{Modelos (PT3).} Se compararán tres escalas (hasta 31B, en torno a 120B y hasta 200B) en cuatro configuraciones: modelo base, RAG, ajuste fino con LoRA/QLoRA y ambas técnicas combinadas. En total, doce condiciones evaluadas sobre los mismos expedientes, con procedimientos reservados que no se usan en el entrenamiento.
+
+\textbf{Sistema (PT4).} Un agente coordinador repartirá el trabajo entre agentes con tareas acotadas: leer documentos, incluidos los escaneados; recuperar la normativa aplicable; comprobar requisitos, y redactar la propuesta. Los plazos, importes y requisitos objetivos los verificará un motor de reglas, no el modelo de lenguaje. Ante dudas o discrepancias, el expediente pasará a una persona. Se registrarán fuentes, versión del modelo y acciones, y se probarán ataques como la inserción de instrucciones ocultas en los documentos aportados.
+
+\textbf{Piloto (PT5).} Primero en \emph{sombra}: el sistema tramita en paralelo y sin efectos, y su propuesta se compara con la resolución del personal. Después, uso asistido con revisión humana de todos los casos. Los resultados se analizarán con contrastes pareados e intervalos de confianza.
+
+\begin{table}[H]
+\centering\small
+\caption{Indicadores y valores objetivo. Son metas propuestas, que se revisarán al cerrar PT1.}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+\textbf{Dimensión} & \textbf{Indicador} & \textbf{Objetivo} \\
+\midrule
+Calidad & Propuestas coincidentes con la resolución experta & $\geq$ 95\,\% \\
+Fiabilidad & Expedientes resueltos bien en ocho repeticiones seguidas & $\geq$ 90\,\% \\
+Trazabilidad & Actuaciones con fuente y registro completos & 100\,\% \\
+Eficiencia & Reducción del tiempo de tramitación por expediente & $\geq$ 30\,\% \\
+Equidad & Diferencias de error entre grupos de solicitantes & Sin diferencias significativas \\
+Aceptación & Usabilidad según el personal (escala SUS) & $\geq 70$ sobre 100 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Riesgos principales.} (1)~\emph{Retraso en el acceso a datos reales}: el desarrollo puede avanzar con datos sintéticos hasta el piloto. (2)~\emph{Retraso en la compra del servidor}: la licitación se inicia en T1 y los modelos pequeños se prueban en la estación de trabajo. (3)~\emph{Fiabilidad insuficiente}: el procedimiento baja de nivel de autonomía o se excluye, y el resultado se publica igualmente. (4)~\emph{Rechazo del personal}: participación de las unidades desde PT1.
+
+%% ---------------------------------------------------------------- 7
+\section{Difusión}
+
+\begin{itemize}
+  \item \textbf{Comunidad científica.} Al menos dos artículos en revistas indexadas y en acceso abierto (por ejemplo, \emph{Government Information Quarterly} o \emph{Information Processing \& Management}) y cinco comunicaciones en congresos, como dg.o, EGOV o el congreso de la SEPLN.
+  \item \textbf{Ciencia abierta.} Publicación del banco de pruebas, el código y, si el análisis de privacidad lo permite, los modelos adaptados. Depósito de las publicaciones en el repositorio institucional.
+  \item \textbf{Administraciones.} Guía de implantación, jornada final con demostración y contactos a través de AI-LEaP\textsuperscript{2} y de la nueva cátedra municipal.
+  \item \textbf{Comunidad universitaria y ciudadanía.} Sesiones con el personal y el estudiantado, y una página pública que explique qué hace el sistema, con qué datos y cómo pedir revisión humana.
+\end{itemize}
+
+%% ---------------------------------------------------------------- 8
+\renewcommand{\refname}{Bibliografía}
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{0pt}\setlength{\parskip}{2pt}
+
+\bibitem{ley39} Ley 39/2015, de 1 de octubre, del Procedimiento Administrativo Común de las Administraciones Públicas. \emph{BOE}, núm.~236, 2 de octubre de 2015. \url{https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565}
+
+\bibitem{straub2024} V.~J. Straub \emph{et al.}, ``AI for bureaucratic productivity: Measuring the potential of AI to help automate 143 million UK government transactions'', arXiv:2403.14712, 2024.
+
+\bibitem{gemma4} C. Farabet y O. Lacombe, ``Gemma 4: Byte for byte, the most capable open models'', Google, 2 de abril de 2026. \url{https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/}
+
+\bibitem{ull_leap} Universidad de La Laguna, ``La ULL participa en ocho proyectos INTERREG-Mac con un presupuesto de 22 millones de euros'', 4 de junio de 2026. \url{https://www.ull.es/portal/noticias/2026/ull-ocho-proyectos-interreg-mac-22-millones/}
+
+\bibitem{canarias7} ``La ULPGC liderará tres proyectos europeos de IA, energías marinas y prevención de incendios'', \emph{Canarias7}, 9 de junio de 2026. \url{https://www.canarias7.es/sociedad/ciencia/ulpgc-liderara-tres-proyectos-europeos-ia-energias-20260609201900-nt.html}
+
+\bibitem{catedra} Ayuntamiento de Las Palmas de Gran Canaria, ``El Ayuntamiento y la ULPGC crean una cátedra de inteligencia artificial y gobierno del dato'', 28 de diciembre de 2026. \url{https://www.laspalmasgc.es/es/ayuntamiento/prensa-y-comunicacion/notas-de-prensa/nota-de-prensa/El-Ayuntamiento-y-la-ULPGC-crean-una-catedra-de-inteligencia-artificial-y-gobierno-del-dato}
+
+\bibitem{salamandra} A. Gonzalez-Agirre \emph{et al.}, ``Salamandra Technical Report'', arXiv:2502.08489, 2025.
+
+\bibitem{gptoss} OpenAI, ``gpt-oss-120b \& gpt-oss-20b Model Card'', arXiv:2508.10925, 2025.
+
+\bibitem{lora} E.~J. Hu \emph{et al.}, ``LoRA: Low-Rank Adaptation of Large Language Models'', arXiv:2106.09685, 2021.
+
+\bibitem{qlora} T. Dettmers, A. Pagnoni, A. Holtzman y L. Zettlemoyer, ``QLoRA: Efficient Finetuning of Quantized LLMs'', arXiv:2305.14314, 2023.
+
+\bibitem{rag} P. Lewis \emph{et al.}, ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks'', en \emph{NeurIPS}, 2020. arXiv:2005.11401.
+
+\bibitem{ovadia} O. Ovadia, M. Brief, M. Mishaeli y O. Elisha, ``Fine-Tuning or Retrieval? Comparing Knowledge Injection in LLMs'', arXiv:2312.05934, 2023.
+
+\bibitem{react} S. Yao \emph{et al.}, ``ReAct: Synergizing Reasoning and Acting in Language Models'', arXiv:2210.03629, 2022.
+
+\bibitem{taubench} S. Yao, N. Shinn, P. Razavi y K. Narasimhan, ``$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains'', arXiv:2406.12045, 2024.
+
+\bibitem{readignore} D. Kozachek y K. Srivastava, ``Read and Ignore: What Self-Directed LLM Agents Do in Public Service Scenarios'', arXiv:2611.15460, 2026.
+
+\bibitem{upc} Universitat Politècnica de Catalunya, ``En marcha nuevos asistentes de inteligencia artificial para facilitar las consultas y trámites en la UPC'', 14 de octubre de 2026. \url{https://www.upc.edu/es/sala-de-prensa/noticias/nuevos-asistentes-inteligencia-artificial-facilitar-consultas-tramites-upc}
+
+\bibitem{ull_ia} Universidad de La Laguna, ``La universidad ante la IA'', 10 de septiembre de 2026. \url{https://www.ull.es/portal/noticias/2026/universidad-ante-ia/}
+
+\bibitem{mel} D. Betancur Sánchez \emph{et al.}, ``MEL: Legal Spanish Language Model'', arXiv:2501.16011, 2025.
+
+\bibitem{leaderboard} M. Grandury \emph{et al.}, ``La Leaderboard: A Large Language Model Leaderboard for Spanish Varieties and Languages of Spain and Latin America'', en \emph{ACL}, 2025. arXiv:2507.00999.
+
+\bibitem{ley40} Ley 40/2015, de 1 de octubre, de Régimen Jurídico del Sector Público. \emph{BOE}, núm.~236, 2 de octubre de 2015. \url{https://www.boe.es/buscar/act.php?id=BOE-A-2015-10566}
+
+\bibitem{rgpd} Reglamento (UE) 2016/679, de 27 de abril de 2016, General de Protección de Datos. \url{https://eur-lex.europa.eu/eli/reg/2016/679/oj}
+
+\bibitem{aepd} Agencia Española de Protección de Datos, \emph{Inteligencia artificial agéntica desde la perspectiva de protección de datos}, febrero de 2026. \url{https://www.aepd.es/guias/orientaciones-ia-agentica.pdf}
+
+\bibitem{aiact} Reglamento (UE) 2024/1689, de 13 de junio de 2024, de Inteligencia Artificial, anexo~III, puntos 3 y 5. \url{https://eur-lex.europa.eu/eli/reg/2024/1689/oj}
+
+\bibitem{omnibus} Reglamento (UE) 2026/1744, que modifica el Reglamento (UE) 2024/1689. \emph{Diario Oficial de la UE}, 24 de julio de 2026. \url{https://eur-lex.europa.eu/eli/reg/2026/1744/oj}
+
+\bibitem{bosco} Tribunal Supremo, Sala de lo Contencioso-Administrativo, sentencia de 11 de septiembre de 2025, recurso de casación 7878/2024, ECLI:ES:TS:2025:3826.
+
+\bibitem{fpu} Agencia Estatal de Investigación, ``Ayudas FPU 2026''. \url{https://www.aei.gob.es/en/ayudas-fpu-2026}
+
+\bibitem{gpu} GPUwerk, ``RTX PRO 6000 Blackwell specs, price and cloud price'', 3 de diciembre de 2026. \url{https://gpuwerk.com/blog/rtx-pro-6000-blackwell-specs-price/}
+
+\bibitem{aia} Universidad Miguel Hernández, Servicio de Gestión de la Investigación, ``Proyectos de investigación en el ámbito de la Inteligencia Artificial (AIA2025) -- AEI/MICIU'', 2025. \url{https://sgi.umh.es/files/2025/04/Resumen-SGI-AIA2025.pdf}
+
+\end{thebibliography}
+
+%% ---------------------------------------------------------------- 9
+\section{Presupuesto}
+
+Se solicita la financiación completa, sin dar por supuesto ningún equipamiento previo. Los importes son estimaciones sin impuestos indirectos, que se ajustarán con ofertas formales en la propuesta definitiva.
+
+\begin{table}[H]
+\centering\small
+\caption{Presupuesto estimado para 36 meses.}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{7.4cm}r@{}}
+\toprule
+\textbf{Concepto} & \textbf{Cálculo} & \textbf{Importe (\texteuro)} \\
+\midrule
+\rowcolor{lightblue}\textbf{Personal} & & \textbf{163.000} \\
+Contrato predoctoral & 3 años $\times$ 32.500, más 2.500 de fin de contrato & 100.000 \\
+Personal técnico de sistemas e integración & 18 meses $\times$ 3.500 & 63.000 \\
+\rowcolor{lightblue}\textbf{Equipamiento} & & \textbf{134.000} \\
+Servidor de entrenamiento e inferencia & 4 GPU de 96~GB (384~GB en total) & 115.000 \\
+Almacenamiento cifrado, copias y red & & 15.000 \\
+Estación de trabajo & & 4.000 \\
+\rowcolor{lightblue}\textbf{Servicios externos} & & \textbf{22.000} \\
+Auditoría de seguridad y asesoría jurídica & & 12.000 \\
+Anotación experta y pruebas con usuarios & 8.000 + 2.000 & 10.000 \\
+\rowcolor{lightblue}\textbf{Material fungible y software} & & \textbf{5.000} \\
+\rowcolor{lightblue}\textbf{Difusión y movilidad} & & \textbf{21.000} \\
+Congresos & 3 internacionales $\times$ 2.000 + 2 nacionales $\times$ 800 & 7.600 \\
+Publicación en acceso abierto & 2 artículos $\times$ 2.500 & 5.000 \\
+Estancia internacional & 3 meses $\times$ 2.000 & 6.000 \\
+Jornada final & & 2.400 \\
+\midrule
+\textbf{Costes directos} & & \textbf{345.000} \\
+Costes indirectos & 25\,\% de los costes directos & 86.250 \\
+\midrule
+\textbf{TOTAL} & & \textbf{431.250} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Personal.} El contrato predoctoral toma como referencia la ayuda FPU 2026, de 32.500~\texteuro{} anuales con la cuota empresarial incluida~\cite{fpu}. La dedicación de los tutores no se imputa.
+  \item \textbf{Servidor.} Un modelo de 200B ocupa unos 100~GB cuantizado a 4 bits y unos 200~GB a 8 bits, solo en pesos. Con 384~GB queda margen para ajustarlo con QLoRA y para atender el piloto. Las tarjetas se han valorado en unos 21.400~\texteuro{} por unidad sin IVA, a partir de precios de diciembre de 2026~\cite{gpu}; el resto corresponde al chasis, los procesadores y la memoria.
+  \item \textbf{Costes indirectos.} Se aplica el 25\,\% habitual en las convocatorias de la Agencia Estatal de Investigación~\cite{aia}. Cubren electricidad, espacio y gestión.
+\end{itemize}
+
+\textbf{Vía de financiación.} La convocatoria estatal de proyectos de IA de 2025 financiaba proyectos coordinados de tres o cuatro años, de hasta dos millones de euros~\cite{aia}. En una similar, esta propuesta podría presentarse como subproyecto, con los tutores como investigadores principales.
+
+\textbf{Escalabilidad.} El servidor es la partida más sensible. Si se dispusiera de capacidad de cálculo cedida, el total bajaría en 143.750~\texteuro{} (115.000 más sus costes indirectos), hasta 287.500~\texteuro{}, sin modificar los objetivos.
+
+\end{document}
